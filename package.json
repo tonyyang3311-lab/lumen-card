@@ -1,0 +1,35 @@
+{
+  "name": "lumen-card",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "build": "tsc --noEmit && next build --webpack",
+    "start": "tsx src/server.ts --prod",
+    "test": "tsx --test tests/*.test.ts",
+    "agent": "tsx src/agent.ts",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "bullmq": "6.9.8",
+    "express": "5.3.0",
+    "ioredis": "6.2.0",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "viem": "2.58.16"
+  }
+}

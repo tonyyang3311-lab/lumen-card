@@ -1,0 +1,48 @@
+name: Verify Lumen Card
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: lumen
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lumen -d tests"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+      queue:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Run the same suite on PostgreSQL and BullMQ
+        run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://lumen:ci-only@127.0.0.1:5432/tests
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+      - run: npm run build
+      - run: docker compose config --quiet
+      - name: Smoke test production server
+        run: |
+          npm start &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          npm run smoke
